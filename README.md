@@ -171,3 +171,11 @@ node tools/coverage.mjs
 - 这是**可玩原型**：场景、角色、道具全部是程序化 SVG 插画（不是位图），风格统一、任意分辨率都清晰，但还达不到商业原画的细腻度。若需要更“画出来”的质感，可以再把五个场景换成 AI 绘制的关键图（需要图片模型的额度）。
 - 没有做语音朗读（旧项目的明确决定）；音效仅为交互反馈。
 - 后续可把这些节拍原样搬进 Three.js 舞台：数据结构与判定层已经解耦，换渲染不换逻辑。
+
+## 九、在线版本
+
+**https://leverly.github.io/camp48/**
+
+仓库：[leverly/camp48](https://github.com/leverly/camp48)（公开仓库，Pages 免费版要求公开）。
+
+部署方式：推送到 `main` 会自动触发 `.github/workflows/pages.yml`。项目没有构建步骤，工作流只把 `index.html` 和 `src/` 复制到 `_site/`，再交给 `actions/deploy-pages` 发布。改完代码直接 `git push` 即可，不需要手动打包。
