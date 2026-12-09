@@ -1,0 +1,9 @@
+{
+  "name": "camp48",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Camp 48 — 故事驱动的初一英语语法游戏（独立于 grammar-bridge）",
+  "scripts": {
+    "check": "node tools/coverage.mjs"
+  }
+}
