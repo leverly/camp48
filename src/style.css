@@ -361,6 +361,34 @@ body {
 }
 .go:hover { transform: translateY(-1px); background: var(--accent-deep); }
 
+/* 人物名牌 */
+.char .nametag {
+  position: absolute; left: 50%; top: 8%;
+  transform: translate(-50%, -100%);
+  padding: 2px 9px; border-radius: 999px;
+  background: rgba(255, 252, 244, .92);
+  color: #4c564c;
+  font-size: 10px; letter-spacing: .06em;
+  border: 1px solid rgba(0, 0, 0, .05);
+  box-shadow: 0 4px 10px rgba(10, 20, 15, .14);
+  white-space: nowrap; pointer-events: none;
+}
+.char.dim .nametag { opacity: .8; }
+
+/* 旁白与回答反馈都放在底部文本层 */
+.sheet.narr-sheet { padding: 14px 18px 10px; }
+.narr-sheet .narr-label { color: var(--accent-deep); opacity: .8; }
+.narr-text {
+  font-family: var(--serif);
+  font-size: 16px; line-height: 1.8;
+  color: #45524a;
+  border-left: 3px solid rgba(63, 122, 77, .35);
+  padding-left: 12px;
+  margin: 8px 0 10px;
+  min-height: 2.8em;
+}
+.feedback { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+
 /* ---------------- 对话气泡 ---------------- */
 .bubble {
   position: fixed; z-index: 7;
@@ -605,6 +633,14 @@ body {
 /* ---------------- responsive ---------------- */
 @media (max-width: 720px) {
   .stage { height: clamp(130px, 26vh, 210px); }
+  .sheet.quiz { padding: 10px 12px 8px; }
+  .sheet.quiz .opts { gap: 7px; }
+  .sheet.quiz .opt { padding: 9px 11px; font-size: 15px; }
+  .sheet.quiz .go { padding: 10px 20px; }
+  .feedback { margin-top: 8px; gap: 4px; }
+  .feedback .react { font-size: 14px; line-height: 1.45; }
+  .feedback .rule { font-size: 12px; line-height: 1.5; padding: 6px 9px; }
+  .narr-text { font-size: 15px; line-height: 1.75; }
   .stage .char.player { display: none; }
   .script-sheet .say { font-size: clamp(19px, 5vw, 24px); min-height: 3.2em; }
   .panel { padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }

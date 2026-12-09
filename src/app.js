@@ -4,7 +4,6 @@
   const sceneEl = document.getElementById("scene");
   const stageEl = document.getElementById("stage");
   const bubbleEl = document.getElementById("bubble");
-  const narrEl = document.getElementById("narr");
   const hud = document.getElementById("hud");
   const panel = document.getElementById("panel");
   const toast = document.getElementById("toast");
@@ -551,8 +550,12 @@
       stageBeat = beatId;
       const xs = cast.length === 1 ? [50] : cast.length === 2 ? [36, 64] : [26, 52, 78];
       stageEl.innerHTML =
-        cast.map((id, i) => `<div class="char mood-neutral" data-id="${id}" style="left:${xs[i]}%">${charSVG(id)}</div>`).join("") +
-        `<div class="char player mood-neutral" data-id="you" style="left:7%">${charSVG("you")}</div>`;
+        cast.map((id, i) => `<div class="char mood-neutral" data-id="${id}" style="left:${xs[i]}%">
+          <span class="nametag">${D.cast[id].name}</span>${charSVG(id)}
+        </div>`).join("") +
+        `<div class="char player mood-neutral" data-id="you" style="left:7%">
+          <span class="nametag">你</span>${charSVG("you")}
+        </div>`;
     }
     stageEl.querySelectorAll(".char").forEach((el) => {
       const isSpeaker = speaker && el.dataset.id === speaker;
@@ -578,11 +581,15 @@
 
   function placeStage() {
     if (!stageVisible) return;
-    if (!stageAnchor) {
-      stageAnchor = Math.round(Math.min(190, Math.max(150, window.innerHeight * 0.2)));
+    const mobile = window.matchMedia("(max-width: 720px)").matches;
+    if (mobile || !stageAnchor) {
+      stageAnchor = mobile
+        ? panel.offsetHeight + 14
+        : Math.round(Math.min(190, Math.max(150, window.innerHeight * 0.2)));
     }
     stageEl.style.bottom = `${stageAnchor}px`;
     requestAnimationFrame(placeBubble);
+    setTimeout(placeBubble, 280);
   }
 
   function showStage(beatId, speaker) {
@@ -621,22 +628,14 @@
 
   function say(who, html) {
     const cast = D.cast[who] || D.cast.you;
-    narrEl.hidden = true;
     bubbleEl.hidden = false;
     bubbleEl.dataset.who = who;
     bubbleEl.innerHTML = `<span class="bubble-name">${cast.name}</span><p class="bubble-line">${html}</p>`;
     requestAnimationFrame(placeBubble);
   }
 
-  function sayNarr(html) {
-    bubbleEl.hidden = true;
-    narrEl.hidden = false;
-    narrEl.innerHTML = `<span class="narr-label">旁白</span><p>${html}</p>`;
-  }
-
   function clearSay() {
     bubbleEl.hidden = true;
-    narrEl.hidden = true;
   }
 
   function placeBubble() {
@@ -654,7 +653,7 @@
     const half = w / 2;
     const left = Math.max(half + 12, Math.min(cx, vw - half - 12));
     bubbleEl.style.left = `${left}px`;
-    bubbleEl.style.bottom = `${vh - headY + 28}px`;
+    bubbleEl.style.bottom = `${vh - headY + 74}px`;
     const tail = Math.max(22, Math.min(w - 22, cx - (left - half)));
     bubbleEl.style.setProperty("--tail", `${tail}px`);
   }
@@ -800,13 +799,14 @@
     panel.className = "panel";
 
     if (line.who === "narrator") {
-      sayNarr(line.text);
       showStage(beat().id, "narrator");
       panel.innerHTML = `
-        <div class="sheet bar-sheet">
-          <span class="bar-hint">旁白 · 点击继续</span>
-          <button class="go" data-action="line">${last ? "开始这一段 →" : "继续 →"}</button>
+        <div class="sheet narr-sheet">
+          <span class="narr-label">旁白</span>
+          <p class="narr-text" id="dtext"></p>
+          <div class="foot"><button class="go" data-action="line">${last ? "开始这一段 →" : "继续 →"}</button></div>
         </div>`;
+      startType(document.getElementById("dtext"), line.text);
     } else {
       showStage(beat().id, line.who);
       applyLine(line.who, line.act, line.mood);
@@ -862,16 +862,16 @@
         ${i === c.ans ? '<span class="mark">✓</span>' : i === S.pick ? '<span class="mark">✕</span>' : ""}
       </button>`;
     }).join("");
+    const feedback = S.ok
+      ? `<p class="react good">${c.ok}</p>`
+      : `<p class="react bad">${c.no}</p>
+         <p class="rule">应该是 <b>${c.opts[c.ans]}</b> · ${D.rules[c.p]}</p>`;
     panel.innerHTML = `
       <div class="sheet quiz">
         <div class="opts">${opts}</div>
+        <div class="feedback">${feedback}</div>
         <div class="foot"><button class="go" data-action="next">${S.ok ? "继续 →" : "再说一遍 →"}</button></div>
       </div>`;
-    narrEl.hidden = false;
-    narrEl.innerHTML = S.ok
-      ? `<span class="narr-label">结果</span><p>${c.ok}</p>`
-      : `<span class="narr-label">纠正</span><p>${c.no}</p>
-         <p class="narr-rule">应该是 <b>${c.opts[c.ans]}</b> · ${D.rules[c.p]}</p>`;
     reactChars(S.ok ? "good" : "bad", c.who);
     requestAnimationFrame(placeStage);
   }
