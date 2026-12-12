@@ -43,7 +43,7 @@ checks.forEach((c) => {
 for (const [id, cut] of Object.entries(CUTS)) {
   if (!ids.has(id) || cut.some(([speaker, text]) => !D.cast[speaker] || !text)) fail(`${id} 过场对白不完整`);
 }
-const artwork = new Set([...Object.keys(PROPS), ...Object.values(SCENES).map(scene => scene.background)]);
+const artwork = new Set(["dome", ...Object.keys(PROPS), ...Object.values(SCENES).map(scene => scene.background)]);
 for (const [phase, shots] of Object.entries(SHOTS)) {
   for (const [id, name] of Object.entries(shots)) {
     if (phase === "intro" && !SCENES[id]) fail(`分镜找不到场景 ${id}`);

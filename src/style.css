@@ -69,7 +69,14 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
   width: 100%;
   height: 100%;
 }
-.landscape canvas {
+/* 搭帐篷时把海边高坡的草地移到风绳下方。 */
+[data-bg="coast"]:has(.rig) .landscape {
+  width: max(100%, 234vh);
+  top: auto;
+  bottom: 0;
+  translate: -50% 0;
+}
+.landscape canvas, .shot canvas {
   position: absolute;
   mask-image: radial-gradient(ellipse, black 35%, transparent 72%);
 }
@@ -307,6 +314,58 @@ footer b {
   opacity: 1;
   animation: appear .42s both, pushIn 7s ease-out both;
 }
+.shot img { display: block; width: 100%; }
+#stage:is([data-shot="packs"], [data-shot="lunch"]) .shot {
+  width: min(100vw, 135vh);
+  mask-image: linear-gradient(transparent, black 9% 81%, transparent);
+}
+#stage[data-shot="packs"] .shot.ready { animation: appear .42s both; }
+.shot b, [data-shot="shortage"] .shot::after {
+  position: absolute;
+  top: 38%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(15px, 2.7vmin, 24px);
+  color: var(--navy);
+  background: var(--gold);
+  border: 2px solid var(--cream);
+  box-shadow: 0 4px 12px #06142880;
+  border-radius: 50%;
+  width: 1.9em;
+  aspect-ratio: 1;
+}
+.shot.ready b { animation: countBag .4s both; }
+[data-shot="shortage"] .shot.ready::after {
+  content: "?";
+  left: 77%;
+  top: 57%;
+  font-weight: 800;
+  animation: countBag .45s .4s both;
+}
+[data-shot="water"] .shot.ready::after {
+  content: "";
+  position: absolute;
+  left: 32%;
+  top: 48%;
+  width: 36%;
+  border-top: 3px dashed var(--cream);
+  filter: drop-shadow(0 1px 3px #003685);
+  transform-origin: left;
+  animation: tighten .75s .3s both;
+}
+[data-phase="answer"] [data-shot="distant"] .shot.ready::after {
+  content: "";
+  position: absolute;
+  left: 71%;
+  top: 40%;
+  width: 22%;
+  height: 18%;
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 8px #342309aa;
+  border-radius: 50%;
+  animation: countBag .5s both;
+}
 #stage[data-shot="gust"] .shot.ready { animation: appear .3s both, gust 3.5s ease-out both; }
 #stage[data-shot="friends"] .shot {
   top: 12%;
@@ -323,7 +382,7 @@ footer b {
   inset: -2%;
   background: linear-gradient(#03152da8, transparent 22%);
 }
-#stage img:not(.shot) {
+#stage > img {
   height: min(74vh, 85vw);
   position: absolute;
   bottom: 10%;
@@ -331,9 +390,9 @@ footer b {
   animation: rise .38s both, breathe 6s .38s ease-in-out infinite;
   transform-origin: bottom;
 }
-:is([data-bg="night"], [data-bg="shelter"]) #stage img:not(.shot) { filter: brightness(.82) saturate(.85); }
-:is([data-bg="fire"], [data-bg="dusk"]) #stage img:not(.shot) { filter: sepia(.18) saturate(1.3); }
-:is([data-phase="intro"], [data-phase="partner"], [data-phase="route"]) #stage img:not(.shot) {
+:is([data-bg="night"], [data-bg="shelter"]) #stage > img { filter: brightness(.82) saturate(.85); }
+:is([data-bg="fire"], [data-bg="dusk"]) #stage > img { filter: sepia(.18) saturate(1.3); }
+:is([data-phase="intro"], [data-phase="partner"], [data-phase="route"]) #stage > img {
   height: min(82vh, 105vw);
   bottom: 0;
 }
@@ -454,24 +513,57 @@ kbd {
 }
 [data-phase="rescue"] :is(.objective, .tip, .prop:focus-visible) { z-index: 1; }
 .rig {
+  --rig-width: min(72vw, 106vh);
+  --rig-bottom: 32%;
   position: absolute;
-  width: 55vw;
-  left: 22.5%;
-  top: 56%;
-  border-bottom: 5px dashed #fff8e787;
+  width: var(--rig-width);
+  aspect-ratio: 2.8;
+  left: 50%;
+  bottom: var(--rig-bottom);
+  translate: -50% 0;
 }
-.rig img { width: min(18vw, 115px); position: absolute; left: 50%; translate: -50% -50%; }
-.rig.right::before {
+.rig::before {
   content: "";
   position: absolute;
-  width: 50%;
-  border-bottom: 5px solid var(--gold);
-  transform-origin: right;
-  animation: tighten .36s ease-out;
+  inset: 72% 11% -9%;
+  background: radial-gradient(ellipse, #180900c9, transparent 70%);
+}
+.rig img {
+  position: absolute;
+  width: 56%;
+  bottom: 0;
+  left: 22%;
+  transform-origin: 50% 95%;
+  filter: drop-shadow(0 6px 6px #19080078);
+}
+.rig i {
+  position: absolute;
+  bottom: 8%;
+  width: 34%;
+  height: 58%;
+  background: linear-gradient(to bottom right, transparent calc(50% - 2px), var(--gold) 50%, #ffeec6 calc(50% + 2px), transparent calc(50% + 3px));
+  filter: drop-shadow(0 2px 2px #210e00b3);
+  transform-origin: bottom;
+}
+.line-left { left: 0; }
+.line-right { right: 0; scale: -1 1; }
+.rig.left img, .rig.left i { transform: scaleY(.48); }
+.rig.right img, .rig.right i {
+  transform: scaleY(.74);
+  animation: firstPull .46s ease-out;
+}
+.rig.left i, .rig.right .line-right { opacity: .6; }
+.rig.raised {
+  bottom: 41%;
+  z-index: -2;
+  animation: reframeTent .52s ease-out;
+}
+.rig.raised img, .rig.raised i {
+  animation: secondPull .52s ease-out;
 }
 .anchor {
   position: absolute;
-  top: 56%;
+  top: 92%;
   translate: -50% -50%;
   background: var(--gold);
   border-radius: 50%;
@@ -481,8 +573,8 @@ kbd {
   color: var(--navy);
   font-size: 26px;
 }
-.anchor.left { left: 22.5%; rotate: 180deg; }
-.anchor.right { left: 77.5%; }
+.anchor.left { left: 0; rotate: 180deg; }
+.anchor.right { left: 100%; }
 [data-phase="camera"] main { place-content: center; background: #041327a6; }
 .viewfinder {
   text-align: center;
@@ -582,6 +674,20 @@ dialog .feedback { margin-bottom: 16px; }
   19%, 49%, 100% { opacity: .9; transform: scale(1.05, 1.18) skew(-7deg); }
 }
 @keyframes tighten { from { transform: scaleX(0); } }
+@keyframes firstPull { from { transform: scaleY(.48); } }
+@keyframes reframeTent {
+  from { width: var(--rig-width); bottom: var(--rig-bottom); left: 50%; }
+}
+@keyframes secondPull {
+  from { transform: scaleY(.74); }
+  74% { transform: scaleY(1.035); }
+  to { transform: scaleY(1); }
+}
+@keyframes countBag {
+  from { opacity: 0; scale: .4; }
+  70% { scale: 1.15; }
+  to { opacity: 1; scale: 1; }
+}
 @keyframes pushIn { from { scale: 1; } to { scale: 1.075; } }
 @keyframes gust {
   from { transform: translateX(-3%) rotate(-2deg) scale(1.09); }
@@ -646,6 +752,9 @@ dialog .feedback { margin-bottom: 16px; }
   .options button { font-size: 16px; padding: 10px; }
 }
 @media (max-aspect-ratio: 1/1) {
+  [data-bg="coast"]:has(.rig) .landscape { width: 282vh; }
+  .rig { --rig-bottom: 39%; --rig-width: 77vw; }
+  .rig.raised { bottom: 51%; width: 97vw; }
   #stage .shot {
     width: 114vw;
     top: max(6vh, 39vh - 37vw);
@@ -666,8 +775,8 @@ dialog .feedback { margin-bottom: 16px; }
   .recap { margin: auto; }
   [data-phase="actDone"] main::before, [data-phase="end"] main::before { background: #03132aad; }
   .options:not(.decision) { grid-template-columns: 1fr 1fr; }
-  #stage img:not(.shot) { height: min(66vh, 105vw); bottom: 20%; }
-  :is([data-phase="intro"], [data-phase="partner"], [data-phase="route"]) #stage img:not(.shot) {
+  #stage > img { height: min(66vh, 105vw); bottom: 20%; }
+  :is([data-phase="intro"], [data-phase="partner"], [data-phase="route"]) #stage > img {
     height: min(72vh, 135vw); bottom: 11%;
   }
   .speech { min-height: 30vh; }
@@ -716,11 +825,13 @@ dialog .feedback { margin-bottom: 16px; }
   .wordmark { top: 13%; width: 43vh; }
   .title p { font-size: 14px; }
   .title .primary, .title .secondary { height: 47px; }
-  #stage img:not(.shot) { bottom: 22%; }
+  #stage > img { bottom: 22%; }
   .dialogue .english { font-size: 19px; }
   .options button { min-height: 44px; padding: 7px; }
 }
 @media (max-height: 570px) and (orientation: landscape) {
+  .rig { --rig-bottom: 31%; }
+  .rig.raised { bottom: 35%; left: 19%; width: 38vw; }
   header { top: 10px; }
   .round { width: 33px; font-size: 14px; }
   .brand span, .location span, footer span, .options kbd { display: none; }
@@ -734,14 +845,14 @@ dialog .feedback { margin-bottom: 16px; }
   .location strong { font-size: 15px; }
   .location small { font-size: 11px; }
   #stage { justify-content: flex-start; padding-left: 4vw; }
-  #stage .shot {
+  #stage[data-shot] .shot {
     left: -1vw;
     top: max(12vh, 50vh - 13vw);
     width: 40vw;
   }
   .speech::before, .dialogue::before { display: none; }
   #stage[data-shot="friends"] .shot { top: 27vh; left: 2vw; width: 36vw; border-width: 4px; }
-  [data-phase] #stage img:not(.shot) { bottom: 0; height: 77vh; }
+  [data-phase] #stage > img { bottom: 0; height: 77vh; }
   .speech, .dialogue, .recap { width: 60vw; margin: 0 4vw 0 auto; align-self: center; padding: 32px 0 0; }
   .speech { flex-direction: column; align-items: stretch; gap: 10px; }
   .speech p, .recap p { font-size: 16px; line-height: 1.55; }
@@ -760,5 +871,5 @@ dialog .feedback { margin-bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::after, *::before { animation: none !important; transition: none !important; }
-  #weather, .landscape canvas, .landscape .flame { display: none; }
+  #weather, .landscape canvas, .shot canvas, .landscape .flame { display: none; }
 }

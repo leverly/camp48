@@ -115,19 +115,31 @@
     const image = new Image()
     image.alt = ""
     if (shot) {
-      image.className = "shot"
+      const frame = document.createElement("div")
+      frame.className = "shot"
+      frame.append(image)
+      stage.append(frame)
+      if (shot === "packs") {
+        for (let n = 1; n <= 4; n++) {
+          const marker = document.createElement("b")
+          marker.textContent = n
+          marker.style.left = (n * 23 - 7.5) + "%"
+          marker.style.animationDelay = (n * .32) + "s"
+          frame.append(marker)
+        }
+      }
       // 连接较慢时从图片就绪再开始运镜，加载失败时回到说话人。
       image.onload = () => {
-        if (image.parentNode !== stage) return
+        if (!frame.isConnected) return
         stage.style.setProperty("--still", `url("${image.src}")`)
-        image.classList.add("ready")
+        frame.classList.add("ready")
+        animateShore(frame, image, shot)
       }
       image.onerror = () => {
-        if (image.parentNode === stage) stageArt(who, worried)
+        if (frame.isConnected) stageArt(who, worried)
       }
-    }
+    } else stage.append(image)
     image.src = art(key)
-    stage.append(image)
   }
 
   function titleScreen() {
@@ -199,13 +211,21 @@
         <span>${rescue ? "倾斜手机，照住线索约一秒" : "倾斜手机，将光圈停在物品上"}</span></p>`
   }
 
+  function tentRig(position, handle = "") {
+    return `<div class="rig ${position}">
+      <img src="${art("dome")}" alt="">
+      <i class="line-left"></i><i class="line-right"></i>
+      ${handle}
+    </div>`
+  }
+
   function pitchTent() {
     const side = state.step === 0 ? "left" : "right"
     const label = state.step === 0 ? "向左绷紧风绳" : "向右固定另一端"
+    const handle = `<button class="anchor ${side}" data-action="next" data-aim aria-label="${label}">${icon("next")}</button>`
     return `<div class="objective"><small>帮 Ben 扎营 · ${state.step + 1} / 2</small>
       <h2>Pull the rope to the ${side}.</h2></div>
-      <div class="rig ${side}"><img src="${art("rope")}" alt=""></div>
-      <button class="anchor ${side}" data-action="next" data-aim aria-label="${label}">${icon("next")}</button>
+      ${tentRig(side, handle)}
       <p class="tip"><span>点选箭头或按回车拉紧风绳</span><span>倾斜手机，让光圈对准箭头</span></p>`
   }
 
@@ -244,12 +264,14 @@
     const reveal = state.phase === "answer"
     const correct = state.pick === check.ans
     const who = speakerFor(check, scene)
-    stageArt(who, reveal ? !correct : state.a === 3 && state.b < 2, shot)
+    const raisingTent = !reveal && check.id === "q059"
+    stageArt(raisingTent ? "" : who, reveal ? !correct : state.a === 3 && state.b < 2, shot)
     const answerForPlayer = check.who === "you" || check.pre.includes("—") || ["q011","q023","q052","q075","q082","q100"].includes(check.id)
     let cue = scene.cues[state.q]
     if (check.id === "q057") cue = (state.route === "coast" ? "海边的坡上全是露水。" : "树下刚积了水。") + cue
     const cueLabel = answerForPlayer ? "轮到你说" : `帮 ${cast[who].name} 接话`
-    return `<section class="dialogue ${reveal ? "revealed" : ""}">
+    return `${raisingTent ? tentRig("raised") : ""}
+    <section class="dialogue ${reveal ? "revealed" : ""}">
       <div class="line"><h2>${reveal ? correct ? "接上了" : "再说一遍" : cueLabel}</h2>
         <span>${reveal && state.combo >= 3 ? `连续 ${state.combo} 句　·　` : ""}${number(state.q + 1)} / ${number(beat.checks.length)}</span></div>
       ${!reveal ? `<p class="cue">${cue}</p>` : ""}

@@ -48,7 +48,7 @@ const SCENES = {
       "别担心，告诉老师 Ben 一个人也能把帐篷搭起来。",
       "看 Leo 游得多快！跟 Emma 说他很会游泳。",
       "这里不能生火。提醒大家，我们用不着火。",
-      "接物资的船只露出一截桅杆，它在礁石后面。"
+      "接物资的船只露出桅杆和驾驶室。告诉 Ben，船藏在礁石后面。"
     ]
   },
   e2b2: {
@@ -113,7 +113,7 @@ const SCENES = {
       "留在林间，或去海边？把这两个选择说给大家听。",
       "蹲下摸一下。地上全是水，太湿了。",
       "拿那捆绳子，别拿别的。",
-      "得赶在天黑之前把帐篷搭起来。请大家动手。",
+      "风绳拉紧了，还差最后一根地钉。请大家赶在天黑前搭好帐篷。",
       "17:40，车正好到站。告诉 Mia 它很准时。"
     ]
   },
@@ -209,8 +209,16 @@ const TARGETS = {
 // 分镜按剧情事件触发。同一句对话可以共用一个镜头，答错时保留角色反应。
 const SHOTS = {
   intro: { e1b1: "loading", e1b2: "mixup", e3b3: "fork", e4b3: "badge", e5b3: "rainbow" },
-  q: { q017: "behind", q034: "gust", q056: "fork" },
-  correct: { q001: "handoff", q059: "stake", q100: "wave" },
+  q: {
+    q017: "behind", q021: "swim", q022: "resting", q024: "swim", q026: "rocks",
+    q027: "shortage", q028: "water", q029: "bread", q030: "packs", q031: "water",
+    q033: "distant", q034: "gust", q056: "fork"
+  },
+  correct: {
+    q001: "handoff", q021: "waving", q022: "hat", q026: "arrival",
+    q027: "shortage", q028: "water", q029: "bread", q030: "packs", q033: "distant",
+    q039: "lunch", q059: "stake", q100: "wave"
+  },
   cut: { q004: "tag", q022: "gust", q035: "call", q075: "fireside", q082: "diary", q097: "friends" },
   reunion: { forest: "lantern", coast: "backpack" }
 }

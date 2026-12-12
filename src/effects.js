@@ -82,7 +82,9 @@ const Sound = (() => {
 function animateShore(layer, image, name) {
   const water = {
     cover: [42, 60, 23, 10], day: [9, 41, 42, 17], coast: [18, 36, 34, 20],
-    night: [7, 35, 26, 12], fire: [10, 38, 21, 12], after: [64, 48, 20, 13]
+    night: [7, 35, 26, 12], fire: [10, 38, 21, 12], after: [64, 48, 20, 13],
+    swim: [8, 72, 84, 24], waving: [8, 72, 84, 24], rocks: [6, 81, 88, 15],
+    resting: [39, 23, 46, 19], arrival: [4, 78, 92, 18]
   }[name]
   if (!water) return
   const flame = { cover: [74, 71, 5, 9], fire: [80, 66, 18, 36] }[name]
