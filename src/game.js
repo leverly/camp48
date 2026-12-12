@@ -52,7 +52,7 @@ const Game = (() => {
     else if (phase === "end") s.phase = "end"
     else if (phase === "partner" && beat.id === "e1b2") s.phase = phase
     else if (phase === "route" && beat.checks[s.q]?.id === "q056") s.phase = phase
-    else if (phase === "rescue" && beat.id === "e4b2") s.phase = phase
+    else if ((phase === "rescue" || phase === "reunion") && beat.id === "e4b2") s.phase = phase
     else if (phase === "camera" && beat.id === "e5b2") s.phase = phase
     else if (phase === "pitch" && beat.checks[s.q]?.id === "q058") {
       s.phase = phase
@@ -90,7 +90,7 @@ const Game = (() => {
   function collect(s, item) {
     if (!["search", "rescue"].includes(s.phase) || item !== mission(s).target) return false
     if (!s.found.includes(item)) s.found.push(item)
-    if (s.phase === "rescue") finishBeat(s)
+    if (s.phase === "rescue") s.phase = "reunion"
     else if (item === "camera") s.phase = "camera"
     else s.phase = "q"
     return true
@@ -166,6 +166,9 @@ const Game = (() => {
           if (!s.found.includes("rope")) s.found.push("rope")
           followingLine(s)
         }
+        break
+      case "reunion":
+        finishBeat(s)
         break
       case "camera":
         s.photo = true

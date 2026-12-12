@@ -90,25 +90,48 @@
     const img = new Image()
     img.src = art(name)
     img.alt = ""
-    scene.append(img)
+    const layer = document.createElement("div")
+    layer.className = "landscape"
+    layer.append(img)
+    scene.append(layer)
+    animateShore(layer, img, name)
     if (old) img.decode().catch(() => {}).then(() => setTimeout(() => old.remove(), 600))
     const rain = name === "night"
-    $("#weather").innerHTML = Array.from({ length: rain ? 75 : 34 }, () =>
+    $("#weather").innerHTML = Array.from({ length: rain ? 75 : 24 }, () =>
       `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${rain ? 0.5 + Math.random()*0.4 : 4 + Math.random()*7}s;animation-delay:-${Math.random()*10}s"></i>`
     ).join("")
     Sound.ambient()
   }
 
-  function portrait(who, worried = false) {
+  function stageArt(who, worried = false, shot) {
     const stage = $("#stage")
-    const key = who + (worried ? "-worried" : "")
+    const key = shot || who + (worried ? "-worried" : "")
     if (stage.dataset.key === key) return
     stage.dataset.key = key
-    stage.innerHTML = who ? `<img src="${art(key)}" alt="">` : ""
+    stage.dataset.shot = shot || ""
+    stage.style.removeProperty("--still")
+    stage.replaceChildren()
+    if (!key) return
+    const image = new Image()
+    image.alt = ""
+    if (shot) {
+      image.className = "shot"
+      // 连接较慢时从图片就绪再开始运镜，加载失败时回到说话人。
+      image.onload = () => {
+        if (image.parentNode !== stage) return
+        stage.style.setProperty("--still", `url("${image.src}")`)
+        image.classList.add("ready")
+      }
+      image.onerror = () => {
+        if (image.parentNode === stage) stageArt(who, worried)
+      }
+    }
+    image.src = art(key)
+    stage.append(image)
   }
 
   function titleScreen() {
-    portrait("")
+    stageArt("")
     backdrop("cover")
     const resume = state && state.phase !== "end"
     return `<section class="title">
@@ -147,7 +170,6 @@
           ? "灯灭了！早上水壶放错了包，手电也混进去了。快找 Leo 的蓝背包。"
           : "灯灭了！还好早上你分清了水壶，手电就在旁边。快把它找出来！")
       }
-      case "e4b3": return (state.route === "coast" ? "谢谢你认出了我的包！" : "你看见我的灯啦！") + scene.intro
       default: return scene.intro
     }
   }
@@ -173,8 +195,8 @@
     return `<div class="objective"><small>${note}</small><h2>${prompt}</h2></div>
       ${items.map((item,i) => `<button data-aim class="prop" aria-label="${PROPS[item]}" data-action="find" data-value="${item}"
         style="left:${positions[i][0]}%;top:${positions[i][1]}%"><img src="${art(item)}" alt=""><kbd>${i+1}</kbd></button>`).join("")}
-      <p class="tip">${icon("phone")}<span>点选物品，或点击右上角手机图标开启体感</span>
-        <span>倾斜手机，将光圈停在物品上</span></p>`
+      <p class="tip">${icon("phone")}<span>${rescue ? "移动光束，点选线索" : "点选物品，或点击右上角手机图标开启体感"}</span>
+        <span>${rescue ? "倾斜手机，照住线索约一秒" : "倾斜手机，将光圈停在物品上"}</span></p>`
   }
 
   function pitchTent() {
@@ -218,11 +240,11 @@
       <span>${LINE_NOTES[check.id] || rules[check.p]}</span></div>`
   }
 
-  function dialogue({ beat, scene, check }) {
+  function dialogue({ beat, scene, check }, shot) {
     const reveal = state.phase === "answer"
     const correct = state.pick === check.ans
     const who = speakerFor(check, scene)
-    portrait(who, reveal ? !correct : state.a === 3 && state.b < 2)
+    stageArt(who, reveal ? !correct : state.a === 3 && state.b < 2, shot)
     const answerForPlayer = check.who === "you" || check.pre.includes("—") || ["q011","q023","q052","q075","q082","q100"].includes(check.id)
     let cue = scene.cues[state.q]
     if (check.id === "q057") cue = (state.route === "coast" ? "海边的坡上全是露水。" : "树下刚积了水。") + cue
@@ -257,28 +279,33 @@
   function playScreen() {
     const { act, beat, scene, check } = Game.current(state)
     const phase = state.phase
+    const shot = storyShot(state, beat, check)
     let background = scene.background
     if (beat.id === "e3b3" && state.route) background = state.route
     if (state.a === 0 && (phase === "actDone" || check?.id === "q020" && phase === "answer")) background = "bus"
-    if (phase === "rescue" && state.route === "coast") background = "shelter"
     if (phase === "end") background = "cover"
     backdrop(background)
-    if (phase === "q" || phase === "answer") return dialogue({ beat, scene, check })
+    if (phase === "q" || phase === "answer") return dialogue({ beat, scene, check }, shot)
+    if (phase === "reunion") {
+      stageArt("ben", false, shot)
+      const clue = state.route === "coast" ? "你认出了我的蓝背包！" : "你看见我的营灯啦！"
+      return speech("Ben", clue + "我刚从隔壁营地回来。你们猜，我在红袋子里发现了什么？", advance("回到火边"))
+    }
     if (phase === "cut") {
       const [who, text] = CUTS[check.id][state.step]
-      portrait(who, ["q035", "q071", "q075"].includes(check.id) && state.step === 0)
+      stageArt(who, ["q035", "q071", "q075"].includes(check.id) && state.step === 0, shot)
       return speech(cast[who].name, text, advance("继续"))
     }
     if (phase === "intro") {
-      portrait(scene.speaker, ["e2b2", "e2b3", "e4b1", "e4b2"].includes(beat.id))
+      stageArt(scene.speaker, ["e2b2", "e2b3", "e4b1", "e4b2"].includes(beat.id), shot)
       const label = scene.search ? "开始寻找" : beat.checks.length ? "继续" : "收下回忆"
       return speech(cast[scene.speaker].name, introText(beat, scene), advance(label))
     }
     if (phase === "partner" || phase === "route") {
-      portrait(phase === "partner" ? "emma" : "ben")
+      stageArt(phase === "partner" ? "emma" : "ben", false, shot)
       return decision(phase === "partner")
     }
-    portrait("")
+    stageArt("")
     if (phase === "pitch") return pitchTent()
     if (phase === "camera") return takePhoto()
     if (phase === "search" || phase === "rescue") return searchScene()
@@ -356,6 +383,7 @@
   }
 
   function act(action, value) {
+    if (["pick", "next", "home", "restart"].includes(action)) $("#toast").classList.remove("visible")
     switch (action) {
       case "start":
       case "restart":
@@ -380,7 +408,7 @@
         break
       case "next":
         if (state.phase === "camera") {
-          $("#app").animate([{ opacity: .15 }, { opacity: 1 }], { duration: 380 })
+          collectImage($(".viewfinder img"))
           notify("合影已放入营地手记")
         }
         Game.next(state, value)
@@ -393,6 +421,7 @@
           return
         }
         Sound.play("found")
+        collectImage($(`.prop[data-value="${value}"] img`))
         notify(`找到了${PROPS[value]}！`)
         break
       case "review":

@@ -78,6 +78,75 @@ const Sound = (() => {
   }
 })()
 
+// 位置按原画百分比标记。只重绘倒影所在的小块海面，岸边和人物保持清晰。
+function animateShore(layer, image, name) {
+  const water = {
+    cover: [42, 60, 23, 10], day: [9, 41, 42, 17], coast: [18, 36, 34, 20],
+    night: [7, 35, 26, 12], fire: [10, 38, 21, 12], after: [64, 48, 20, 13]
+  }[name]
+  if (!water) return
+  const flame = { cover: [74, 71, 5, 9], fire: [80, 66, 18, 36] }[name]
+  function place(element, [x, y, width, height]) {
+    Object.assign(element.style, {
+      left: x + "%", top: y + "%", width: width + "%", height: height + "%"
+    })
+    layer.append(element)
+  }
+  if (flame) {
+    const glow = document.createElement("div")
+    glow.className = "flame"
+    place(glow, flame)
+  }
+  const canvas = document.createElement("canvas")
+  const ctx = canvas.getContext("2d")
+  if (!ctx) return
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)")
+  image.decode().then(() => {
+    if (!layer.isConnected) return
+    place(canvas, water)
+    const [left, top, width, height] = water
+    const x = image.naturalWidth * left / 100
+    const y = image.naturalHeight * top / 100
+    canvas.width = Math.round(image.naturalWidth * width / 100)
+    canvas.height = Math.round(image.naturalHeight * height / 100)
+    function ripple() {
+      if (!layer.isConnected) return
+      if (!document.hidden && !reduce.matches) {
+        const t = performance.now() / 640
+        for (let row = 0; row < canvas.height; row += 2) {
+          const dx = 3 * Math.sin(row * .18 + t) + 2 * Math.cos(row * .31 - t)
+          const dy = 1.6 * Math.sin(row * .34 - t)
+          ctx.drawImage(image, x + dx, y + row + dy, canvas.width, 2, 0, row, canvas.width, 2)
+        }
+      }
+      setTimeout(ripple, 80)
+    }
+    ripple()
+  }).catch(() => {}) // 解码失败时保留静态背景
+}
+
+// 原来的物件随场景切换移除，用独立的副本完成收进手记的动作。
+function collectImage(source) {
+  if (!source?.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  const from = source.getBoundingClientRect()
+  const to = document.querySelector('header [data-action="journal"]').getBoundingClientRect()
+  const dx = to.left + to.width / 2 - from.left - from.width / 2
+  const dy = to.top + to.height / 2 - from.top - from.height / 2
+  const copy = source.cloneNode()
+  copy.className = "pickup"
+  copy.alt = ""
+  Object.assign(copy.style, {
+    left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px"
+  })
+  document.body.append(copy)
+  const flight = copy.animate([
+    { transform: "scale(1)" },
+    { transform: "translateY(-12px) scale(1.06) rotate(-4deg)", offset: .25 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.08)`, opacity: 0 }
+  ], { duration: 680, easing: "ease-in-out" })
+  flight.onfinish = flight.oncancel = () => copy.remove()
+}
+
 // 先取手持姿势为零点。选中后必须移开，避免同一位置连按两次。
 function motionControls(notify, changed) {
   const app = document.querySelector("#app")
@@ -176,6 +245,11 @@ function motionControls(notify, changed) {
 
   app.addEventListener("pointermove", event => {
     if (!enabled) point(event.clientX / innerWidth, event.clientY / innerHeight)
+  })
+  app.addEventListener("pointerdown", event => {
+    if (!enabled && document.body.dataset.phase === "rescue") {
+      point(event.clientX / innerWidth, event.clientY / innerHeight)
+    }
   })
   window.addEventListener("orientationchange", () => { origin = null })
   window.addEventListener("blur", clear)

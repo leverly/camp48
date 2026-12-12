@@ -145,7 +145,7 @@ const SCENES = {
   },
   e4b3: {
     background: "fire", time: "21:10", speaker: "ben",
-    intro: "我去还帐篷，隔壁老师认出了袋子里的社团徽章。那顶多出来的帐篷，真是咱们的。让大家担心了。",
+    intro: "看，红袋子里缝着咱们的社团徽章！我去还借来的帐篷时，隔壁班老师一眼就认出来了。咱们的帐篷找回来了。",
     cues: [
       "过来坐吧，我最喜欢坐在火边了。",
       "猜猜 Mia 花多久做清单？整整两个小时！",
@@ -206,6 +206,26 @@ const TARGETS = {
   e1b1: "bottle", e2b2: "list", e3b2: "map", e4b1: "torch", e5b1: "tent", e5b2: "camera"
 }
 
+// 分镜按剧情事件触发。同一句对话可以共用一个镜头，答错时保留角色反应。
+const SHOTS = {
+  intro: { e1b1: "loading", e1b2: "mixup", e3b3: "fork", e4b3: "badge", e5b3: "rainbow" },
+  q: { q017: "behind", q034: "gust", q056: "fork" },
+  correct: { q001: "handoff", q059: "stake", q100: "wave" },
+  cut: { q004: "tag", q022: "gust", q035: "call", q075: "fireside", q082: "diary", q097: "friends" },
+  reunion: { forest: "lantern", coast: "backpack" }
+}
+
+function storyShot(state, beat, check) {
+  switch (state.phase) {
+    case "intro": return SHOTS.intro[beat.id]
+    case "q": return SHOTS.q[check.id]
+    case "answer": return state.pick === check.ans && SHOTS.correct[check.id]
+    case "route": return SHOTS.q.q056
+    case "cut": return SHOTS.cut[check.id]
+    case "reunion": return SHOTS.reunion[state.route || "forest"]
+  }
+}
+
 const LINE_NOTES = {
   q001: "这里指男生 Leo，水壶前用 his。问听话人本人才用 your。",
   q009: "初次见面，对方说 Nice to meet you，可以加 too 回应。",
@@ -223,7 +243,7 @@ const LINE_NOTES = {
 // 接在指定台词的反馈后，给下一次语言行动留下动机。
 const CUTS = {
   q004: [
-    ["leo", "咦，水壶下面压着一张行李牌。红色帐篷袋……这是谁的？"],
+    ["leo", "咦，刚才放水壶的地方有张行李牌。上面画着红色帐篷袋……袋子呢？"],
     ["mia", "别光看颜色！先把写着名字的那几顶认出来。"]
   ],
   q010: [

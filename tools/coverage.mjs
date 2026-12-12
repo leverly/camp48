@@ -4,7 +4,7 @@ import fs from "node:fs";
 const src = fs.readFileSync(new URL("../src/data.js", import.meta.url), "utf8");
 const D = new Function(`${src}\nreturn CAMP48;`)();
 const story = fs.readFileSync(new URL("../src/story.js", import.meta.url), "utf8");
-const { SCENES, CUTS, PROPS, TARGETS } = new Function(`${story}\nreturn { SCENES, CUTS, PROPS, TARGETS };`)();
+const { SCENES, CUTS, PROPS, TARGETS, SHOTS } = new Function(`${story}\nreturn { SCENES, CUTS, PROPS, TARGETS, SHOTS };`)();
 
 const problems = [];
 const fail = (m) => problems.push(m);
@@ -43,7 +43,16 @@ checks.forEach((c) => {
 for (const [id, cut] of Object.entries(CUTS)) {
   if (!ids.has(id) || cut.some(([speaker, text]) => !D.cast[speaker] || !text)) fail(`${id} 过场对白不完整`);
 }
-for (const name of [...Object.keys(PROPS), ...Object.values(SCENES).map(scene => scene.background)]) {
+const artwork = new Set([...Object.keys(PROPS), ...Object.values(SCENES).map(scene => scene.background)]);
+for (const [phase, shots] of Object.entries(SHOTS)) {
+  for (const [id, name] of Object.entries(shots)) {
+    if (phase === "intro" && !SCENES[id]) fail(`分镜找不到场景 ${id}`);
+    if (phase === "cut" && !CUTS[id]) fail(`分镜找不到过场 ${id}`);
+    if (["q", "correct"].includes(phase) && !ids.has(id)) fail(`分镜找不到台词 ${id}`);
+    artwork.add(name);
+  }
+}
+for (const name of artwork) {
   if (!fs.existsSync(new URL(`../src/art/${name}.webp`, import.meta.url))) fail(`缺少插图 ${name}`);
 }
 

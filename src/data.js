@@ -184,7 +184,7 @@ const CAMP48 = {
           done: "隔壁班借来一顶。Ben 还在惦记校门口那只红袋子。",
           checks: [
             { id: "q034", who: "you", pre: "", post: " you help me with the tent?", opts: ["Can","Do","Are","Is"], ans: 0, p: "p_can", ok: "Ben 走过来，抓住了另一头。", no: "Ben 装作没听见，继续看海。" },
-            { id: "q035", who: "you", pre: "", post: " I use your phone?", opts: ["Can","Do","Am","Are"], ans: 0, p: "p_can", ok: "Emma 把手机递给你。", no: "Emma 把手机收回了口袋。" },
+            { id: "q035", who: "you", pre: "", post: " I use your phone?", opts: ["Can","Do","Am","Are"], ans: 0, p: "p_can", ok: "Emma 把手机递给你。你拨通号码，交给 Ben。", no: "Emma 没听懂。Ben 指了指手机，自己又借了一次。" },
             { id: "q036", who: "ben", pre: "Emma ", post: " speak Chinese.", opts: ["can","cans","can to","is can"], ans: 0, p: "p_can", ok: "Emma 说了一句“你好”。", no: "Emma 笑了，没听懂这句话。" },
             { id: "q037", who: "you", pre: "", post: " put up the tent together.", opts: ["Let's","Lets","Let us to","Let"], ans: 0, p: "p_fixed", ok: "四个人一起拉绳子。", no: "没人动，绳子还在地上。" },
             { id: "q038", who: "you", pre: "Let ", post: " carry the box.", opts: ["me","I","my","mine"], ans: 0, p: "p_let", ok: "你扛起了箱子，Ben 挑了挑眉。", no: "箱子留在原地，没人接手。" },

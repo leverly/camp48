@@ -54,12 +54,31 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
   transform: translate(calc(-1 * var(--dx)), calc(-1 * var(--dy)));
   transition: transform .55s ease-out;
 }
-#scene img {
+/* 背景和水面共用原画的 3:2 坐标，横竖屏裁剪时一起移动。 */
+.landscape {
+  position: absolute;
+  width: max(100%, 153.6vh);
+  width: max(100%, 153.6dvh);
+  aspect-ratio: 3 / 2;
+  top: 47%;
+  left: 50%;
+  translate: -50% -47%;
+  animation: appear .55s both;
+}
+.landscape img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 47%;
-  animation: appear .55s both;
+}
+.landscape canvas {
+  position: absolute;
+  mask-image: radial-gradient(ellipse, black 35%, transparent 72%);
+}
+.landscape .flame {
+  position: absolute;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse, #fff7becc, #ff95006e 28%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: flame .83s ease-in-out infinite alternate;
 }
 #scene::after {
   content: "";
@@ -88,6 +107,49 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
 [data-bg="dawn"] #weather i, [data-bg="day"] #weather i, [data-bg="after"] #weather i {
   box-shadow: 0 0 10px #fff;
   background: white;
+}
+[data-bg="cover"] #weather::before {
+  content: "";
+  position: absolute;
+  left: 85%;
+  top: 3%;
+  width: 16vmin;
+  height: 2px;
+  background: linear-gradient(90deg, #fff, transparent);
+  rotate: -26deg;
+  filter: drop-shadow(0 0 4px #7ddaff);
+  animation: meteor 9s linear infinite;
+}
+:is([data-bg="dawn"], [data-bg="forest"], [data-bg="dusk"]) #weather i:nth-child(5n) {
+  width: 17px;
+  height: 8px;
+  border-radius: 100% 0;
+  background: linear-gradient(165deg, #fff9a5, #98bd40 46%, #427a1b 50%, #afd145);
+  box-shadow: none;
+  animation-name: breeze;
+}
+:is([data-bg="day"], [data-bg="after"], [data-bg="return"], [data-bg="coast"]) #weather::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 23%, #fffacd36 29%, transparent 32%, #fffacd29 36%, transparent 38%);
+  animation: sunlight 8s ease-in-out infinite alternate;
+}
+[data-bg="fire"] #weather::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 65% 85%, #ff7e0057, transparent 60%);
+  animation: firelight 1.9s ease-in-out infinite alternate;
+}
+[data-bg="fire"] #weather i {
+  background: #ffe4a3;
+  box-shadow: 0 0 5px 1px #ff5200;
+  animation-name: ember;
+}
+[data-bg="shelter"]:is([data-phase="intro"], [data-phase="search"]) #scene::after {
+  background: #010e2fa8;
+  animation: lightsOut 1.25s both;
 }
 header, footer, .dialog-head, .line, .result, .speech, .location, nav, .brand, .actions,
 footer span, .tip, .recap small, .dialog-head h2, .collection { display: flex; align-items: center; }
@@ -216,7 +278,52 @@ footer b {
   transform: translate(var(--dx), var(--dy));
   transition: transform .45s ease-out;
 }
-#stage img {
+/* 分镜的中心区域保留动作，两侧与原场景衔接。 */
+#stage .shot {
+  position: absolute;
+  width: min(105vw, 146vh);
+  top: 0;
+  opacity: 0;
+  mask-image: linear-gradient(90deg, transparent, black 10% 90%, transparent),
+    linear-gradient(transparent, black 8% 80%, transparent);
+  mask-composite: intersect;
+  transform-origin: 50% 38%;
+}
+#stage:not([data-shot=""], [data-shot="friends"])::before {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  background: var(--still) center / cover;
+  filter: blur(16px) brightness(.58);
+}
+#stage:is([data-shot="mixup"], [data-shot="stake"]) .shot { max-width: 122vh; }
+@media (min-height: 571px) and (orientation: landscape) {
+  #stage:is([data-shot="mixup"], [data-shot="stake"]) ~ main::before {
+    background: linear-gradient(transparent 55%, #04142d73 72%, #05162cee),
+      linear-gradient(30deg, #031328e6, transparent 48%);
+  }
+}
+#stage .shot.ready {
+  opacity: 1;
+  animation: appear .42s both, pushIn 7s ease-out both;
+}
+#stage[data-shot="gust"] .shot.ready { animation: appear .3s both, gust 3.5s ease-out both; }
+#stage[data-shot="friends"] .shot {
+  top: 12%;
+  width: min(77vw, 82vh);
+  mask-image: none;
+  border: 7px solid var(--cream);
+  border-bottom-width: 24px;
+  box-shadow: 0 15px 50px #02132888;
+  rotate: -4deg;
+}
+#stage:not([data-shot=""])::after {
+  content: "";
+  position: absolute;
+  inset: -2%;
+  background: linear-gradient(#03152da8, transparent 22%);
+}
+#stage img:not(.shot) {
   height: min(74vh, 85vw);
   position: absolute;
   bottom: 10%;
@@ -224,13 +331,13 @@ footer b {
   animation: rise .38s both, breathe 6s .38s ease-in-out infinite;
   transform-origin: bottom;
 }
-[data-bg="night"] #stage img, [data-bg="shelter"] #stage img { filter: brightness(.82) saturate(.85); }
-[data-bg="fire"] #stage img, [data-bg="dusk"] #stage img { filter: sepia(.18) saturate(1.3); }
-[data-phase="intro"] #stage img, [data-phase="partner"] #stage img, [data-phase="route"] #stage img {
+:is([data-bg="night"], [data-bg="shelter"]) #stage img:not(.shot) { filter: brightness(.82) saturate(.85); }
+:is([data-bg="fire"], [data-bg="dusk"]) #stage img:not(.shot) { filter: sepia(.18) saturate(1.3); }
+:is([data-phase="intro"], [data-phase="partner"], [data-phase="route"]) #stage img:not(.shot) {
   height: min(82vh, 105vw);
   bottom: 0;
 }
-[data-phase="intro"] main::before, [data-phase="partner"] main::before, [data-phase="route"] main::before,
+[data-phase="reunion"] main::before, [data-phase="intro"] main::before, [data-phase="partner"] main::before, [data-phase="route"] main::before,
 [data-phase="cut"] main::before, [data-phase="q"] main::before, [data-phase="answer"] main::before {
   background: linear-gradient(transparent 40%, #03132820 51%, #04142ddb 72%, #05162cf7);
 }
@@ -329,6 +436,23 @@ kbd {
 }
 .prop img { width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(1px 5px 5px #09102499); }
 .prop kbd { position: absolute; bottom: -15px; background: var(--navy); }
+.pickup {
+  position: fixed;
+  object-fit: contain;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px #ffcb58aa);
+}
+[data-phase="rescue"] #app { touch-action: none; }
+[data-phase="rescue"] main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--x) var(--y),
+    #fff8b840, #fff5ce26 12vmin, #dceaff26 14vmin, #01123063 19vmin, #010d2570 38vmin);
+  pointer-events: none;
+}
+[data-phase="rescue"] :is(.objective, .tip, .prop:focus-visible) { z-index: 1; }
 .rig {
   position: absolute;
   width: 55vw;
@@ -342,6 +466,8 @@ kbd {
   position: absolute;
   width: 50%;
   border-bottom: 5px solid var(--gold);
+  transform-origin: right;
+  animation: tighten .36s ease-out;
 }
 .anchor {
   position: absolute;
@@ -451,6 +577,49 @@ dialog .feedback { margin-bottom: 16px; }
 [data-phase="search"] #toast,
 [data-phase="rescue"] #toast { top: auto; bottom: calc(var(--bottom) + 65px); }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flame {
+  0%, 34%, 75% { opacity: .35; transform: scale(.85, .8); }
+  19%, 49%, 100% { opacity: .9; transform: scale(1.05, 1.18) skew(-7deg); }
+}
+@keyframes tighten { from { transform: scaleX(0); } }
+@keyframes pushIn { from { scale: 1; } to { scale: 1.075; } }
+@keyframes gust {
+  from { transform: translateX(-3%) rotate(-2deg) scale(1.09); }
+  22% { transform: translateX(1%) rotate(1deg) scale(1.04); }
+  to { transform: none; }
+}
+@keyframes meteor {
+  0%, 3% { opacity: 0; transform: translateX(0); }
+  7% { opacity: .95; }
+  16%, 100% { opacity: 0; transform: translateX(-48vmin); }
+}
+@keyframes breeze {
+  0%, 100% { opacity: 0; }
+  0% { transform: translate(-34vw, -56vh) rotate(0); }
+  30% { transform: translate(-12vw, -27vh) rotate(155deg) scaleY(.35); }
+  46% { opacity: .85; }
+  68% { transform: translate(14vw, 3vh) rotate(245deg); }
+  100% { transform: translate(36vw, 48vh) rotate(430deg) scaleY(.2); }
+}
+@keyframes sunlight {
+  from { opacity: .1; transform: translateX(-10%); }
+  to { opacity: .85; transform: translateX(8%); }
+}
+@keyframes firelight {
+  0%, 41%, 74% { opacity: .42; }
+  13%, 67%, 100% { opacity: .95; }
+}
+@keyframes ember {
+  0%, 100% { opacity: 0; }
+  0% { transform: translateY(55vh); }
+  33% { opacity: .9; transform: translate(3vw, 31vh); }
+  75% { opacity: .6; transform: translate(-2vw, 8vh) scale(.6); }
+  100% { transform: translate(2vw, -8vh) scale(.2); }
+}
+@keyframes lightsOut {
+  0%, 43% { opacity: 0; }
+  30%, 100% { opacity: 1; }
+}
 @keyframes rise { from { opacity: 0; translate: 0 15px; } to { opacity: 1; translate: 0; } }
 @keyframes breathe { 50% { scale: 1.012; } }
 @keyframes focus { to { scale: .25; } }
@@ -477,7 +646,13 @@ dialog .feedback { margin-bottom: 16px; }
   .options button { font-size: 16px; padding: 10px; }
 }
 @media (max-aspect-ratio: 1/1) {
-  [data-phase="title"] #scene img, [data-phase="end"] #scene img { object-position: 88% center; }
+  #stage .shot {
+    width: 114vw;
+    top: max(6vh, 39vh - 37vw);
+    mask-image: linear-gradient(transparent, black 10% 84%, transparent);
+  }
+  #stage[data-shot="friends"] .shot { top: max(13vh, 35vh - 25vw); }
+  :is([data-phase="title"], [data-phase="end"]) .landscape { left: 88%; translate: -88% -47%; }
   [data-phase="title"] main { padding: 0; }
   [data-phase="title"] main::before {
     background: linear-gradient(#03162c66, #0317354a 42%, transparent 61%, transparent 72%, #020f22d9 88%);
@@ -491,8 +666,8 @@ dialog .feedback { margin-bottom: 16px; }
   .recap { margin: auto; }
   [data-phase="actDone"] main::before, [data-phase="end"] main::before { background: #03132aad; }
   .options:not(.decision) { grid-template-columns: 1fr 1fr; }
-  #stage img { height: min(66vh, 105vw); bottom: 20%; }
-  [data-phase="intro"] #stage img, [data-phase="partner"] #stage img, [data-phase="route"] #stage img {
+  #stage img:not(.shot) { height: min(66vh, 105vw); bottom: 20%; }
+  :is([data-phase="intro"], [data-phase="partner"], [data-phase="route"]) #stage img:not(.shot) {
     height: min(72vh, 135vw); bottom: 11%;
   }
   .speech { min-height: 30vh; }
@@ -537,10 +712,11 @@ dialog .feedback { margin-bottom: 16px; }
   .line span { font-size: 13px; }
 }
 @media (max-height: 740px) and (orientation: portrait) {
+  #stage .shot { top: max(7vh, 32vh - 37vw); }
   .wordmark { top: 13%; width: 43vh; }
   .title p { font-size: 14px; }
   .title .primary, .title .secondary { height: 47px; }
-  #stage img { bottom: 22%; }
+  #stage img:not(.shot) { bottom: 22%; }
   .dialogue .english { font-size: 19px; }
   .options button { min-height: 44px; padding: 7px; }
 }
@@ -558,11 +734,18 @@ dialog .feedback { margin-bottom: 16px; }
   .location strong { font-size: 15px; }
   .location small { font-size: 11px; }
   #stage { justify-content: flex-start; padding-left: 4vw; }
-  #stage img, [data-phase] #stage img { bottom: 0; height: 77vh; }
+  #stage .shot {
+    left: -1vw;
+    top: max(12vh, 50vh - 13vw);
+    width: 40vw;
+  }
+  .speech::before, .dialogue::before { display: none; }
+  #stage[data-shot="friends"] .shot { top: 27vh; left: 2vw; width: 36vw; border-width: 4px; }
+  [data-phase] #stage img:not(.shot) { bottom: 0; height: 77vh; }
   .speech, .dialogue, .recap { width: 60vw; margin: 0 4vw 0 auto; align-self: center; padding: 32px 0 0; }
   .speech { flex-direction: column; align-items: stretch; gap: 10px; }
   .speech p, .recap p { font-size: 16px; line-height: 1.55; }
-  [data-phase] main::before { background: linear-gradient(90deg, transparent, #02122bc9 42%, #02122bdd); }
+  [data-phase] main::before { background: linear-gradient(90deg, transparent 20%, #02122bc9 42%, #02122bdd); }
   [data-phase="title"] main::before { background: linear-gradient(90deg, #02152aa8, transparent); }
   .cue, .feedback, .feedback p { font-size: 14px; }
   .options:not(.decision) { grid-template-columns: 1fr 1fr; }
@@ -577,5 +760,5 @@ dialog .feedback { margin-bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::after, *::before { animation: none !important; transition: none !important; }
-  #weather { display: none; }
+  #weather, .landscape canvas, .landscape .flame { display: none; }
 }
