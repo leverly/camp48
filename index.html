@@ -3,20 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101a2c">
+<meta name="theme-color" content="#091b34">
 <title>Camp 48 · 四十八小时</title>
+<link rel="preload" href="src/art/cover.webp" as="image">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <div id="app">
-  <div id="scene" class="scene" aria-hidden="true"></div>
-  <div id="stage" class="stage" aria-hidden="true" hidden></div>
-  <div id="bubble" class="bubble" aria-live="polite" hidden></div>
-  <header id="hud" class="hud" hidden></header>
-  <main id="panel" class="panel"></main>
-  <div id="toast" class="toast" aria-live="polite"></div>
+  <div id="scene" aria-hidden="true"></div>
+  <div id="stage" aria-hidden="true"></div>
+  <div id="weather" aria-hidden="true"></div>
+  <header></header>
+  <main aria-live="polite"></main>
+  <div id="sight" hidden></div>
 </div>
+<dialog></dialog>
+<div id="toast" role="status"></div>
 <script src="src/data.js"></script>
+<script src="src/story.js"></script>
+<script src="src/game.js"></script>
+<script src="src/effects.js"></script>
 <script src="src/app.js"></script>
 </body>
 </html>

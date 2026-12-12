@@ -1,8 +1,10 @@
-// 覆盖率校验：100 题 / 32 判定点 / 每节拍题量
+// 覆盖率校验：100 题 / 全部判定点 / 每场提示与演出
 import fs from "node:fs";
 
 const src = fs.readFileSync(new URL("../src/data.js", import.meta.url), "utf8");
 const D = new Function(`${src}\nreturn CAMP48;`)();
+const story = fs.readFileSync(new URL("../src/story.js", import.meta.url), "utf8");
+const { SCENES, CUTS, PROPS, TARGETS } = new Function(`${story}\nreturn { SCENES, CUTS, PROPS, TARGETS };`)();
 
 const problems = [];
 const fail = (m) => problems.push(m);
@@ -10,6 +12,16 @@ const fail = (m) => problems.push(m);
 const checks = [];
 D.acts.forEach((a, ai) =>
   a.beats.forEach((b, bi) => {
+    const scene = SCENES[b.id];
+    if (!scene || !D.cast[scene.speaker] || !scene.intro || scene.cues.length !== b.checks.length) {
+      fail(`${b.id} 缺少开场、角色或对应台词提示`);
+    }
+    if (scene?.search || TARGETS[b.id]) {
+      const items = scene?.search?.slice(1) ?? [];
+      if (!items.includes(TARGETS[b.id]) || new Set(items).size !== 3 || items.some(id => !PROPS[id])) {
+        fail(`${b.id} 寻物道具与目标不匹配`);
+      }
+    }
     if (b.checks.length === 0 && b.id !== "e5b3") {
       fail(`节拍 ${b.id} 没有题`);
     }
@@ -27,6 +39,13 @@ checks.forEach((c) => {
   if (!D.points[c.p]) fail(`${c.id} 的判定点不存在: ${c.p}`);
   if (!D.rules[c.p]) fail(`${c.id} 的判定点没有规则说明: ${c.p}`);
 });
+
+for (const [id, cut] of Object.entries(CUTS)) {
+  if (!ids.has(id) || cut.some(([speaker, text]) => !D.cast[speaker] || !text)) fail(`${id} 过场对白不完整`);
+}
+for (const name of [...Object.keys(PROPS), ...Object.values(SCENES).map(scene => scene.background)]) {
+  if (!fs.existsSync(new URL(`../src/art/${name}.webp`, import.meta.url))) fail(`缺少插图 ${name}`);
+}
 
 // 2. 判定点覆盖
 const byPoint = {};

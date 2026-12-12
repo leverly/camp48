@@ -56,7 +56,7 @@ const CAMP48 = {
   },
 
   rules: {
-    p_pron_poss:    "my / your / his / her 后面必须跟名词，不能单独用。",
+    p_pron_poss:    "名词前用形容词性物主代词，如 his bottle。先确认物主是谁。",
     p_pron_nounposs:"mine / yours / his / hers 本身就能当名词，后面不再跟名词。",
     p_pron_nom:     "句子主语位置用主格：I / he / she / they。",
     p_pron_obj:     "动词或介词后面用宾格：me / him / her / them。",
@@ -77,11 +77,11 @@ const CAMP48 = {
     p_havegot:      "have got 表示“有”，got 不能换成 get。",
     p_can:          "情态动词 can 后面永远跟动词原形。",
     p_let:          "let sb. do sth.：let 后面的人称用宾格，动词用原形。",
-    p_vdoing:       "enjoy / spend 后面跟动词 -ing 形式。",
+    p_vdoing:       "enjoy doing 表示喜欢做，spend time doing 表示花时间做。",
     p_inf:          "want / would like 后面跟 to + 动词原形。",
     p_whinf:        "疑问词后面可以直接跟 to do：how to put up…",
     p_fixed:        "Let's + 动词原形；It's time for + 名词。",
-    p_atweekend:    "“在周末”固定用 at weekends。",
+    p_atweekend:    "英式英语常说 at weekends，美式英语常说 on weekends。",
     p_therebe:      "there be 就近一致；否定说 there isn't any…",
     p_wh:           "问地点 where，问时间 when，问归属 whose，问数量 how many / how much。",
     p_conj:         "转折用 but，结果用 so，选择用 or。",
@@ -102,15 +102,15 @@ const CAMP48 = {
         {
           id: "e1b1", title: "装车",
           enter: "Mia 抱着清单站在行李堆旁。Leo 的包鼓得像要炸开。",
-          done: "包都上了车。Leo 却一直没找到自己的水壶。",
+          done: "行李都贴好了标签，唯独一只红色帐篷袋没有署名。",
           checks: [
-            { id: "q001", who: "mia", pre: "Is this ", post: " bottle?", opts: ["your","his","her","their"], ans: 1, p: "p_pron_poss", ok: "Leo 接过杯子：“Thanks — I lost it.”", no: "Leo 绕着行李堆找了一圈，没说话。" },
+            { id: "q001", who: "mia", pre: "Is this ", post: " bottle?", opts: ["your","his","her","their"], ans: 1, p: "p_pron_poss", ok: "Leo 接过水壶：“Thanks — I lost it.”", no: "Leo 绕着行李堆找了一圈，没说话。" },
             { id: "q002", who: "leo", pre: "These are ", post: " bags, not ours.", opts: ["their","they","them","theirs"], ans: 0, p: "p_pron_poss", ok: "两个背包被拎回各自的位置。", no: "背包混在了一起，谁也分不清。" },
             { id: "q003", who: "leo", pre: "I've ", post: " two bottles and a map.", opts: ["got","get","getting","gots"], ans: 0, p: "p_havegot", ok: "包里东西齐了，他拍了拍包。", no: "他翻了半天，什么都没找出来。" },
             { id: "q004", who: "mia", pre: "", post: " bags are in the bus.", opts: ["These","This","That","It"], ans: 0, p: "p_dem", ok: "四个包都上了车。", no: "她指着自己的脚边，大家都笑了。" },
             { id: "q005", who: "teacher", pre: "That's ", post: " tent.", opts: ["Leo","Leos","Leo's","Leos'"], ans: 2, p: "p_gen_s", ok: "帐篷上贴了 Leo 的名字。", no: "没人知道那顶帐篷是谁的。" },
             { id: "q006", who: "mia", pre: "This is ", post: " tent.", opts: ["Lily and Tom's","Lily's and Tom's","Lily and Tom","Lily's and Tom"], ans: 0, p: "p_gen_shared", ok: "Lily 和 Tom 一起点头。", no: "两个人都摇头：不是我们的。" },
-            { id: "q007", who: "teacher", pre: "It's a ", post: " trip.", opts: ["two days","two-day","two day","two-days"], ans: 1, p: "p_nmod", ok: "两天一夜，说清楚了。", no: "大家以为要在外面待两天整。" },
+            { id: "q007", who: "teacher", pre: "It's a ", post: " trip.", opts: ["two days","two-day","two day","two-days"], ans: 1, p: "p_nmod", ok: "两天一夜，说清楚了。", no: "司机反问：“两天，还是两趟？”" },
             { id: "q008", who: "mia", pre: "We have ", post: " students today.", opts: ["twenty","twentieth","twentyth","twenties"], ans: 0, p: "p_num", ok: "点名对上了人数。", no: "名单上的数字对不上，点了两遍。" }
           ]
         },
@@ -123,7 +123,7 @@ const CAMP48 = {
             { id: "q010", who: "emma", pre: "This is Leo. Give ", post: " the map.", opts: ["he","him","his","himself"], ans: 1, p: "p_pron_obj", ok: "Leo 接住了地图。", no: "地图掉在地上。" },
             { id: "q011", who: "teacher", pre: "", post: " is our English teacher, Mr. Lee.", opts: ["He","Him","His","She"], ans: 0, p: "p_pron_nom", ok: "Mr. Lee 抬手打了个招呼。", no: "大家顺着她的手看向 Emma。" },
             { id: "q012", who: "mia", pre: "", post: " are my friends.", opts: ["They","Them","Their","Theirs"], ans: 0, p: "p_pron_nom", ok: "三个人一起挥手。", no: "她指了指自己，没人明白。" },
-            { id: "q013", who: "emma", pre: "I'm ", post: " exchange student.", opts: ["a","an","the","-"], ans: 1, p: "p_art", ok: "她把名牌别在胸前。", no: "她把“一个”说成了 the。" },
+            { id: "q013", who: "emma", pre: "I'm ", post: " exchange student.", opts: ["a","an","the","-"], ans: 1, p: "p_art", ok: "她把名牌别在胸前。", no: "Emma 停下来，又指了指自己的名牌。" },
             { id: "q014", who: "emma", pre: "Leo is ", post: " good friend.", opts: ["a","an","the","-"], ans: 0, p: "p_art", ok: "Leo 得意地笑了。", no: "Leo 挠了挠头，有点尴尬。" },
             { id: "q015", who: "you", pre: "Please give the map to ", post: ".", opts: ["she","her","hers","herself"], ans: 1, p: "p_pron_obj", ok: "Emma 接过地图，说了声谢谢。", no: "地图递到了 Mr. Lee 手上。" }
           ]
@@ -141,7 +141,7 @@ const CAMP48 = {
           ]
         }
       ],
-      hook: "车窗外，Leo 的水壶从行李架上滚了下来——他没接住。"
+      hook: "车子拐上沿海公路。后视镜里，另一辆车的行李架上露出一截红布。"
     },
 
     {
@@ -167,33 +167,33 @@ const CAMP48 = {
         {
           id: "e2b2", title: "清点",
           enter: "Mia 打开物资箱，眉头皱起来。",
-          done: "清单对上了——帐篷只有一顶，人有四个。",
+          done: "我们组少了一顶帐篷。那只红袋子会是我们的吗？",
           checks: [
-            { id: "q027", who: "mia", pre: "How ", post: " tents do we have?", opts: ["many","much","long","old"], ans: 0, p: "p_wh", ok: "她数出三顶，又数了一遍。", no: "她数到一半忘了数到哪。" },
+            { id: "q027", who: "mia", pre: "How ", post: " tents do we have?", opts: ["many","much","long","old"], ans: 0, p: "p_wh", ok: "只有一顶。Mia 翻到清单背面，明明写着两顶。", no: "她数到一半忘了数到哪。" },
             { id: "q028", who: "mia", pre: "How ", post: " water is there?", opts: ["much","many","long","far"], ans: 0, p: "p_wh", ok: "水箱只装了半桶。", no: "她拿起量杯，量了三次。" },
             { id: "q029", who: "ben", pre: "There ", post: " some bread in the box.", opts: ["is","are","be","have"], ans: 0, p: "p_therebe", ok: "面包还在，没被压扁。", no: "面包被箱子压成了片。" },
             { id: "q030", who: "leo", pre: "There ", post: " four bags here.", opts: ["are","is","be","has"], ans: 0, p: "p_therebe", ok: "四个包排成一排。", no: "包少了一个，Leo 又开始翻。" },
             { id: "q031", who: "mia", pre: "We have ", post: " water but no cups.", opts: ["some","many","a","few"], ans: 0, p: "p_some", ok: "水够用，大家松了口气。", no: "水被倒进了瓶盖里，一人一口。" },
             { id: "q032", who: "emma", pre: "", post: " bottle is empty.", opts: ["His","He","Him","Himself"], ans: 0, p: "p_pron_poss", ok: "Leo 承认是他喝的。", no: "没人知道是谁的，瓶子传了一圈。" },
-            { id: "q033", who: "mia", pre: "", post: " are our tents.", opts: ["Those","That","This","It"], ans: 0, p: "p_dem", ok: "帐篷排成一行，很整齐。", no: "她指错了方向，大家看向空沙滩。" }
+            { id: "q033", who: "mia", pre: "", post: " are their tents.", opts: ["Those","That","This","It"], ans: 0, p: "p_dem", ok: "隔壁班的帐篷排成一行，多了一只眼熟的红袋子。", no: "她指错了方向，大家看向空沙滩。" }
           ]
         },
         {
           id: "e2b3", title: "借帐篷",
           enter: "隔壁班多带了一顶帐篷。Ben 不太想开口。",
-          done: "隔壁班借来一顶。Ben 小声说：“下次我带。”",
+          done: "隔壁班借来一顶。Ben 还在惦记校门口那只红袋子。",
           checks: [
             { id: "q034", who: "you", pre: "", post: " you help me with the tent?", opts: ["Can","Do","Are","Is"], ans: 0, p: "p_can", ok: "Ben 走过来，抓住了另一头。", no: "Ben 装作没听见，继续看海。" },
             { id: "q035", who: "you", pre: "", post: " I use your phone?", opts: ["Can","Do","Am","Are"], ans: 0, p: "p_can", ok: "Emma 把手机递给你。", no: "Emma 把手机收回了口袋。" },
             { id: "q036", who: "ben", pre: "Emma ", post: " speak Chinese.", opts: ["can","cans","can to","is can"], ans: 0, p: "p_can", ok: "Emma 说了一句“你好”。", no: "Emma 笑了，没听懂这句话。" },
             { id: "q037", who: "you", pre: "", post: " put up the tent together.", opts: ["Let's","Lets","Let us to","Let"], ans: 0, p: "p_fixed", ok: "四个人一起拉绳子。", no: "没人动，绳子还在地上。" },
             { id: "q038", who: "you", pre: "Let ", post: " carry the box.", opts: ["me","I","my","mine"], ans: 0, p: "p_let", ok: "你扛起了箱子，Ben 挑了挑眉。", no: "箱子留在原地，没人接手。" },
-            { id: "q039", who: "teacher", pre: "It's time ", post: " dinner.", opts: ["for","to","of","at"], ans: 0, p: "p_fixed", ok: "大家围到火边。", no: "大家继续站着，谁也没动。" },
+            { id: "q039", who: "teacher", pre: "It's time ", post: " lunch.", opts: ["for","to","of","at"], ans: 0, p: "p_fixed", ok: "大家坐到树荫下，分着吃面包。", no: "大家继续站着，谁也没动。" },
             { id: "q040", who: "emma", pre: "Can you help me? — ", post: "", opts: ["Sure.","You're welcome.","Nice to meet you.","Thank you."], ans: 0, p: "p_pragmatic", ok: "她把手电递给你。", no: "她自己去搬了，手电掉在沙里。" }
           ]
         }
       ],
-      hook: "Mr. Lee 看了看表：“五点半的末班车，别迟到。”"
+      hook: "Mr. Lee 看了看表：“17:40 的末班车会把最后一批装备送来，别忘了接。”"
     },
 
     {
@@ -225,7 +225,7 @@ const CAMP48 = {
             { id: "q048", who: "teacher", pre: "Ben ", post: " up the tent.", opts: ["puts","put","putting","to put"], ans: 0, p: "p_3sg", ok: "Ben 拉起了支架。", no: "帐篷还摊在地上，Ben 在看天。" },
             { id: "q049", who: "mia", pre: "Emma ", post: " English every day.", opts: ["speaks","speak","speaking","to speak"], ans: 0, p: "p_3sg", ok: "Emma 点头，脸有点红。", no: "Emma 没听懂这句话，眨了眨眼。" },
             { id: "q050", who: "teacher", pre: "They ", post: " together.", opts: ["work","works","working","to work"], ans: 0, p: "p_plural", ok: "四个人一起使劲，帐篷立住了。", no: "只有一个人在用劲，帐篷歪着。" },
-            { id: "q051", who: "leo", pre: "We usually camp ", post: " weekends.", opts: ["at","on","in","for"], ans: 0, p: "p_atweekend", ok: "大家笑了，Ben 说“你才知道”。", no: "Ben 纠正他：“是 at weekends。”" },
+            { id: "q051", who: "leo", pre: "We usually camp ", post: " weekends.", opts: ["at","to","in","for"], ans: 0, p: "p_atweekend", ok: "大家笑了，Ben 说“你才知道”。", no: "Ben 纠正他：“是 at weekends。”" },
             { id: "q052", who: "mia", pre: "Mia ", post: " make a list.", opts: ["can","cans","can to","is can"], ans: 0, p: "p_can", ok: "清单写好了，贴在树上。", no: "她忘了写“帐篷”这一项。" }
           ]
         },
@@ -234,14 +234,14 @@ const CAMP48 = {
           enter: "两条路通向两块营地。风从水面吹过来。",
           done: "你们选了背风的那块地。最后一根地钉敲进土里时，天黑了。",
           checks: [
-            { id: "q053", who: "ben", pre: "It's nice, ", post: " it's near the water.", opts: ["but","so","or","and"], ans: 0, p: "p_conj", ok: "你们决定再往里走一段。", no: "你们把帐篷扎在了水边。" },
+            { id: "q053", who: "ben", pre: "It's nice, ", post: " it's near the water.", opts: ["but","so","or","and"], ans: 0, p: "p_conj", ok: "你们在地图上圈出两块高地。", no: "你们把帐篷扎在了水边。" },
             { id: "q054", who: "ben", pre: "The tent is small, ", post: " it's warm.", opts: ["but","so","or","because"], ans: 0, p: "p_conj", ok: "四个人挤在一起，反而更暖。", no: "有人开始发抖，睡袋不够。" },
             { id: "q055", who: "ben", pre: "It's windy, ", post: " we stay near the trees.", opts: ["so","but","or","because"], ans: 0, p: "p_conj", ok: "树挡住了风，帐篷稳住了。", no: "帐篷被吹得歪向一边。" },
-            { id: "q056", who: "ben", pre: "We can stay here ", post: " go to the beach.", opts: ["or","but","so","and"], ans: 0, p: "p_conj", ok: "大家举手表决，选了留下。", no: "没人明白这是两个选项，站在原地。" },
+            { id: "q056", who: "ben", pre: "We can stay here ", post: " go to the beach.", opts: ["or","but","so","and"], ans: 0, p: "p_conj", ok: "Ben 把地图转向你：“这回你来选。”", no: "没人明白这是两个选项，站在原地。" },
             { id: "q057", who: "mia", pre: "The ground is too ", post: ".", opts: ["wet","weak","slow","cheap"], ans: 0, p: "p_lex", ok: "你们换了一块干地。", no: "睡袋湿了一半。" },
             { id: "q058", who: "mia", pre: "Take the ", post: ", not the knife.", opts: ["rope","road","rose","rule"], ans: 0, p: "p_lex", ok: "绳子正好用上，地钉拉得很直。", no: "你拿着一根树枝回来，大家看着你。" },
             { id: "q059", who: "ben", pre: "Please ", post: " the tent before dark.", opts: ["put up","put on","put off","put away"], ans: 0, p: "p_lex", ok: "帐篷立住了，最后一根地钉敲下去。", no: "帐篷被收了起来，天已经黑了。" },
-            { id: "q060", who: "teacher", pre: "The bus is ", post: " time.", opts: ["on","in","at","for"], ans: 0, p: "p_lex", ok: "还有十分钟，来得及。", no: "你们一路跑，还是差点错过。" }
+            { id: "q060", who: "teacher", pre: "The bus is ", post: " time.", opts: ["on","in","at","for"], ans: 0, p: "p_lex", ok: "车准点到了。司机从行李架上卸下最后一箱补给。", no: "你们一路跑，还是差点错过。" }
           ]
         }
       ],
@@ -260,8 +260,8 @@ const CAMP48 = {
           enter: "手电不亮了。Mia 在黑暗里摸箱子。",
           done: "备用电池找到了，帐篷重新亮起来。",
           checks: [
-            { id: "q061", who: "mia", pre: "There ", post: " any light in the tent.", opts: ["isn't","aren't","not is","hasn't"], ans: 0, p: "p_therebe", ok: "手电亮了，帐篷里一片暖黄。", no: "她摸黑撞到了箱子，发出一声闷响。" },
-            { id: "q062", who: "mia", pre: "Is there ", post: " in the box?", opts: ["anything","something","nothing","everything"], ans: 0, p: "p_indef", ok: "备用电池就在最上面。", no: "盒子是空的，她把盒子倒过来抖了抖。" },
+            { id: "q061", who: "mia", pre: "There ", post: " any light in the tent.", opts: ["isn't","aren't","not is","hasn't"], ans: 0, p: "p_therebe", ok: "Mia 摸到了柜子边缘，示意你帮忙。", no: "她摸黑撞到了箱子，发出一声闷响。" },
+            { id: "q062", who: "mia", pre: "Is there ", post: " in the box?", opts: ["anything","any","some","none"], ans: 0, p: "p_indef", ok: "备用电池就在最上面。", no: "盒子是空的，她把盒子倒过来抖了抖。" },
             { id: "q063", who: "leo", pre: "This torch is ", post: ", not mine.", opts: ["yours","your","you","yourself"], ans: 0, p: "p_pron_nounposs", ok: "Emma 接过手电，说了声谢谢。", no: "Leo 拿着自己的手电发愣。" },
             { id: "q064", who: "you", pre: "", post: " torch is this?", opts: ["Whose","Who","Which","What"], ans: 0, p: "p_wh", ok: "Leo 举手：“Mine. Sorry.”", no: "没人承认，手电在四个人手里传了一圈。" },
             { id: "q065", who: "leo", pre: "It's ", post: " torch.", opts: ["his","he","him","himself"], ans: 0, p: "p_pron_poss", ok: "手电回到 Ben 手里。", no: "手电又传了一圈，还是没人认。" },
@@ -274,12 +274,12 @@ const CAMP48 = {
           enter: "Mr. Lee 在雨声里点名。",
           done: "人数对上了——除了 Ben。他不在帐篷里。",
           checks: [
-            { id: "q068", who: "teacher", pre: "Everyone ", post: " here.", opts: ["is","are","be","have"], ans: 0, p: "p_be", ok: "点名继续，帐篷里安静下来。", no: "名单被雨打湿，字迹糊了。" },
-            { id: "q069", who: "teacher", pre: "Ben ", post: " the one near the fire.", opts: ["is","are","be","have"], ans: 0, p: "p_be", ok: "Ben 举起手，抖了抖。", no: "大家看向火边，那里只有一把空椅子。" },
+            { id: "q068", who: "teacher", pre: "Everyone ", post: " on the list.", opts: ["is","are","be","have"], ans: 0, p: "p_be", ok: "点名继续，帐篷里安静下来。", no: "名单被雨打湿，字迹糊了。" },
+            { id: "q069", who: "teacher", pre: "Ben ", post: " usually the one near the fire.", opts: ["is","are","be","have"], ans: 0, p: "p_be", ok: "你们朝火堆望去。那儿只剩下一张空椅子。", no: "大家看向火边，那里只有一把空椅子。" },
             { id: "q070", who: "mia", pre: "The tents ", post: " wet.", opts: ["are","is","be","has"], ans: 0, p: "p_be", ok: "雨停了，帐篷还湿着。", no: "她摸了摸一角，发现全是干的。" },
             { id: "q071", who: "teacher", pre: "Leo ", post: " have his torch.", opts: ["doesn't","isn't","don't","hasn't"], ans: 0, p: "p_aux_be", ok: "Leo 承认自己丢了。", no: "Leo 说自己带了，还翻了翻口袋。" },
             { id: "q072", who: "teacher", pre: "", post: " is missing?", opts: ["Who","Whose","Which","Where"], ans: 0, p: "p_wh", ok: "“Ben 不在。”帐篷里安静了一秒。", no: "大家数了三遍，越数越乱。" },
-            { id: "q073", who: "mia", pre: "He ", post: " early every day.", opts: ["gets up","get up","getting up","to get up"], ans: 0, p: "p_3sg", ok: "Ben 打了个哈欠。", no: "Ben 还在睡，压根没听见。" }
+            { id: "q073", who: "mia", pre: "He ", post: " early every day.", opts: ["gets up","get up","getting up","to get up"], ans: 0, p: "p_3sg", ok: "Mia 想起 Ben 说过要去找看日出的地方。", no: "雨声太大，老师没听清。" }
           ]
         },
         {
@@ -289,7 +289,7 @@ const CAMP48 = {
           checks: [
             { id: "q074", who: "mia", pre: "I enjoy ", post: " by the fire.", opts: ["sitting","sit","to sit","sits"], ans: 0, p: "p_vdoing", ok: "大家围着火坐下。", no: "火边只剩一个人。" },
             { id: "q075", who: "mia", pre: "Mia spends two hours ", post: " the list.", opts: ["making","make","to make","makes"], ans: 0, p: "p_vdoing", ok: "清单写完了，一条条都很清楚。", no: "清单还是空白，她盯着纸发呆。" },
-            { id: "q076", who: "ben", pre: "I want ", post: " the sunrise.", opts: ["to see","see","seeing","saw"], ans: 0, p: "p_inf", ok: "大家约好六点起。", no: "没人定闹钟，第二天睡到八点。" },
+            { id: "q076", who: "ben", pre: "I want ", post: " the sunrise.", opts: ["to see","see","seeing","saw"], ans: 0, p: "p_inf", ok: "大家约好六点起。", no: "Leo 把日出听成了日落，闹钟差点定到傍晚。" },
             { id: "q077", who: "leo", pre: "Do you know how ", post: " a tent?", opts: ["to put up","put up","putting up","puts up"], ans: 0, p: "p_whinf", ok: "Mia 演示了一遍，Leo 点头。", no: "帐篷还是散着，Leo 蹲在旁边看。" },
             { id: "q078", who: "emma", pre: "That sleeping bag is ", post: ".", opts: ["mine","my","me","myself"], ans: 0, p: "p_pron_nounposs", ok: "Emma 拿回睡袋，抱在怀里。", no: "睡袋被当成垫子，铺在了帐篷门口。" },
             { id: "q079", who: "ben", pre: "", post: " bag is over there.", opts: ["Your","You","Yours","Yourself"], ans: 0, p: "p_pron_poss", ok: "你把包拉过来，垫在背后。", no: "Ben 看着你，等你自己去拿。" },
@@ -316,8 +316,8 @@ const CAMP48 = {
             { id: "q082", who: "ben", pre: "Ben ", post: " up the tent before dark.", opts: ["puts","put","putting","to put"], ans: 0, p: "p_3sg", ok: "帐篷已经收好，叠得整整齐齐。", no: "帐篷还立着，Ben 装作没看见。" },
             { id: "q083", who: "you", pre: "", post: " did you find the torch?", opts: ["Where","What","Whose","How"], ans: 0, p: "p_wh", ok: "Mia 指了指 Leo 的包。", no: "大家又把营地找了一遍。" },
             { id: "q084", who: "you", pre: "", post: " bag was missing?", opts: ["Whose","Who","Which","What"], ans: 0, p: "p_wh", ok: "“Leo 的。”Ben 说得很快。", no: "没人说得清，大家开始翻包。" },
-            { id: "q085", who: "mia", pre: "", post: " many tents did you count?", opts: ["How","What","Which","Who"], ans: 0, p: "p_wh", ok: "四顶，一顶不少。", no: "她数出来三顶，又数了一遍。" },
-            { id: "q086", who: "leo", pre: "That's not ", post: " bag.", opts: ["my","me","mine","I"], ans: 0, p: "p_pron_poss", ok: "你把包还给他，他松了口气。", no: "你把两个包都背上了，走得很慢。" },
+            { id: "q085", who: "mia", pre: "", post: " many tents did you count?", opts: ["How","What","Which","Who"], ans: 0, p: "p_wh", ok: "两顶，一顶不少。", no: "她数出来三顶，又数了一遍。" },
+            { id: "q086", who: "leo", pre: "That's not ", post: " bag.", opts: ["my","me","mine","I"], ans: 0, p: "p_pron_poss", ok: "你看了看名牌，把包递回给 Ben。", no: "你把两个包都背上了，走得很慢。" },
             { id: "q087", who: "mia", pre: "", post: " tent is the biggest.", opts: ["Our","We","Us","Ours"], ans: 0, p: "p_pron_poss", ok: "大家看向你们那顶。", no: "她指了指隔壁班，那边的人笑了。" },
             { id: "q088", who: "ben", pre: "The night was cold, ", post: " we were happy.", opts: ["but","so","or","because"], ans: 0, p: "p_conj", ok: "大家笑了，Ben 也笑了。", no: "Ben 耸耸肩，没再说话。" },
             { id: "q089", who: "mia", pre: "It rained, ", post: " we stayed in the tent.", opts: ["so","but","or","because"], ans: 0, p: "p_conj", ok: "四个人缩在帐篷里聊到很晚。", no: "有人提议出去淋雨，真的去了。" },
